@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>雨天独家预测 | AI智能引擎 · 双组对应特码</title>
+<style>
+:root{
+  --bg:#0a0f1c; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.075);
+  --line:rgba(140,170,220,.16); --txt:#eaf1ff; --txt2:#a9bbd8; --txt3:#6f83a6;
+  --cyan:#4fd6c9; --blue:#5b9cff; --gold:#e8c77a; --red:#ff7a8a; --green:#7ce0a8;
+  --dock-h:168px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 70% at 15% 0%,#152442 0%,var(--bg) 60%),var(--bg);color:var(--txt);
+  font:14px/1.5 -apple-system,"SF Pro Display","PingFang SC",sans-serif;min-height:100vh;
+  padding:0 12px calc(var(--dock-h) + env(safe-area-inset-bottom))}
+/* 顶部粘吸：开奖信息 + 倒计时始终可见 */
+.topbar{position:sticky;top:0;z-index:15;margin:0 -12px 12px;padding:10px 12px 9px;
+  background:rgba(10,15,28,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:480px;margin:0 auto}
+.draw-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;gap:10px}
+h1{font-size:17px;font-weight:800;letter-spacing:.5px}
+.sub{font-size:10px;color:var(--txt3)}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.muted{color:var(--txt2);font-size:11px}
+.tiny{font-size:10px;color:var(--txt3)}
+.gold{color:var(--gold)}.cyan{color:var(--cyan)}.red{color:var(--red)}.green{color:var(--green)}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(79,214,201,.12);color:var(--cyan);border:1px solid rgba(79,214,201,.3);white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);display:inline-block;margin-right:5px}
+.balls{display:flex;gap:6px;align-items:center;margin:5px 0}
+.ball{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:16px;
+  background:linear-gradient(145deg,rgba(91,156,255,.28),rgba(79,214,201,.16));border:1px solid rgba(91,156,255,.4)}
+.plus{color:var(--txt3)}
+#countdown{font-size:30px;font-weight:900;line-height:1.1;color:var(--cyan);font-variant-numeric:tabular-nums;text-align:right}
+button{font:inherit;font-size:11px;font-weight:700;color:var(--txt);background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:9px 10px;cursor:pointer;transition:.18s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5}
+button.primary{background:linear-gradient(135deg,#2b6cff,#4fd6c9);border-color:transparent;color:#06101f;flex:1}
+button.on{background:linear-gradient(135deg,#b8862f,#e8c77a);border-color:transparent;color:#1a1206}
+select{background:#16223a;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:12px;font-weight:700;flex:1;outline:none;min-width:0}
+.progress{height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;margin-top:8px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .3s}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(14px)}
+.card.hero{background:linear-gradient(160deg,rgba(91,156,255,.15),rgba(79,214,201,.06) 48%,rgba(232,199,122,.07));
+  border-color:rgba(79,214,201,.34);box-shadow:0 10px 40px rgba(0,0,0,.28)}
+.sec-title{font-size:12px;font-weight:800;color:var(--txt2);letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero-tag{display:inline-block;font-size:10px;color:var(--cyan);background:rgba(79,214,201,.1);border:1px solid rgba(79,214,201,.25);border-radius:20px;padding:3px 10px;margin-bottom:10px}
+/* 双口径选项 */
+.mode-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(10,18,34,.5);border:1px solid var(--line);margin-bottom:10px}
+.mode-tabs button{flex:1;padding:9px 4px;border:0;background:transparent;color:var(--txt3);font-size:11px;border-radius:9px}
+.mode-tabs button.on{background:linear-gradient(135deg,rgba(91,156,255,.35),rgba(79,214,201,.2));color:var(--txt);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.mode-tabs button.on.old{background:linear-gradient(135deg,rgba(232,199,122,.28),rgba(232,199,122,.1));color:var(--gold)}
+/* 预测锁定 + 真实战绩统计条 */
+.lock-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lock-bar>button{flex:none;padding:9px 11px;white-space:nowrap}
+.lock-bar>button.done{background:linear-gradient(135deg,#b8862f,#e8c77a);border-color:transparent;color:#1a1206}
+.lock-stats{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lock-stats .ls{background:rgba(10,18,34,.45);border:1px solid var(--line);border-radius:9px;text-align:center;padding:5px 2px}
+.lock-stats .ls span{display:block;font-size:9px;color:var(--txt3);white-space:nowrap}
+.lock-stats .ls strong{font-size:13px;font-variant-numeric:tabular-nums}
+.lock-stats .ls .sub{display:block;font-size:9px;color:var(--txt2);margin-top:1px}
+.lock-item{display:flex;justify-content:space-between;gap:8px;padding:8px;border-radius:10px;background:var(--card2);margin-bottom:6px}
+.lock-item .line2{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.lock-item .st{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.lock-item .st.wait{color:var(--txt3);border:1px solid var(--line)}
+.lock-item .st.win{color:var(--green);background:rgba(124,224,168,.12);border:1px solid rgba(124,224,168,.35)}
+.lock-item .st.miss{color:var(--red);background:rgba(255,122,138,.1);border:1px solid rgba(255,122,138,.3)}
+.duel{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+.duel-card{flex:1;text-align:center;padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.duel-card .idx{font-size:9px;color:var(--txt3)}
+.duel-card .val{display:block;font-size:28px;font-weight:900;margin:4px 0}
+.vs{color:var(--txt3);font-size:11px}
+.duel-card .sup{display:block;font-size:9px;color:var(--txt3);font-weight:600}
+/* 预测可信度 */
+.trust{margin:10px 0 2px;padding:10px;border-radius:12px;background:rgba(10,18,34,.45);border:1px solid rgba(79,214,201,.2)}
+.trust-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.trust-head .tt{font-size:11px;font-weight:800;color:var(--txt2)}
+.trust-grade{font-size:9px;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.trust-grade.hi{background:rgba(124,224,168,.14);color:var(--green);border:1px solid rgba(124,224,168,.35)}
+.trust-grade.mid{background:rgba(232,199,122,.14);color:var(--gold);border:1px solid rgba(232,199,122,.35)}
+.trust-grade.low{background:rgba(255,122,138,.12);color:var(--red);border:1px solid rgba(255,122,138,.3)}
+.trust-main{display:flex;align-items:baseline;gap:8px}
+.trust-main b{font-size:26px;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1}
+.trust-main span{font-size:10px;color:var(--txt3)}
+.trust-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);margin:9px 0 7px;position:relative;overflow:hidden}
+.trust-bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.trust-ci{font-size:10px;color:var(--txt2);line-height:1.6}
+.trust-ci em{font-style:normal;color:var(--txt3)}
+.spec-label{font-size:10px;color:var(--txt3);text-align:center;margin:12px 0 8px;letter-spacing:.5px}
+.chips{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}
+.spec-pair{display:flex;gap:10px;justify-content:center;margin:6px 0 10px}
+.spec-col{flex:1;min-width:0;border-radius:14px;padding:9px 8px 11px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.spec-col .ct{font-size:10px;font-weight:800;color:var(--c);text-align:center;margin-bottom:8px}
+.spec-col .chips{display:flex;gap:8px;justify-content:center;margin:0}
+.spec-col .chip{width:clamp(52px,15vw,68px);height:clamp(52px,15vw,68px);font-size:24px;
+  border-radius:16px;color:var(--c);border:1px solid var(--c);background:rgba(255,255,255,.045);box-shadow:none}
+.spec-col .chip i{color:var(--txt3)}
+.chip{width:clamp(58px,17vw,74px);height:clamp(58px,17vw,74px);border-radius:18px;display:grid;place-items:center;
+  font-size:26px;font-weight:900;position:relative;
+  background:linear-gradient(150deg,rgba(232,199,122,.28),rgba(232,199,122,.06));
+  border:1px solid rgba(232,199,122,.5);color:var(--gold);box-shadow:0 6px 18px rgba(232,199,122,.12)}
+.chip i{position:absolute;right:5px;top:4px;font-size:9px;font-style:normal;color:var(--txt3);font-weight:600}
+.meter{margin:8px 0 10px}
+.meter-row{display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);margin-bottom:5px}
+.meter-row b{color:var(--txt)}
+.bar{height:7px;background:rgba(255,255,255,.08);border-radius:7px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
+.stat{background:var(--card2);border-radius:10px;padding:7px 2px}
+.stat span{display:block;font-size:9px;color:var(--txt3)}
+.stat strong{font-size:13px}
+.hero-note{text-align:center;margin-top:9px;line-height:1.6}
+.tag{font-size:10px;padding:2px 7px;border-radius:7px;border:1px solid var(--line);color:var(--txt2);white-space:nowrap}
+.tag.s{background:rgba(232,199,122,.14);border-color:rgba(232,199,122,.4);color:var(--gold)}
+.rank-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:var(--card2);margin-bottom:6px;cursor:pointer}
+.rank-item.cur{border:1px solid var(--gold);background:rgba(232,199,122,.1)}
+.rank-item .no{width:20px;font-size:11px;font-weight:800;color:var(--txt3)}
+.rank-item .sd{font-size:12px;font-weight:800;width:52px}
+.rank-item .bar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+.rank-item .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.rank-item .cp{font-size:11px;font-weight:800;color:var(--cyan);width:44px;text-align:right}
+/* 对照条 */
+.cmp-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.cmp-name{width:96px;font-size:11px;color:var(--txt2);flex:none}
+.cmp-bar{flex:1;height:12px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden}
+.cmp-bar>i{display:block;height:100%;border-radius:8px}
+.cmp-bar>i.old{background:linear-gradient(90deg,#5b6b8c,#8ea3c8)}
+.cmp-bar>i.new{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.cmp-row b{width:48px;text-align:right;font-size:13px}
+.cmp-note{margin-top:10px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:10px;white-space:nowrap}
+th,td{padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}
+table .tag{padding:1px 4px;font-size:9px}
+.nums-abc{display:flex;gap:4px;justify-content:center;align-items:center}
+.nums-abc i{font-style:normal;font-weight:800;font-size:11px;color:var(--txt);background:rgba(91,156,255,.12);border:1px solid rgba(91,156,255,.3);border-radius:6px;padding:1px 6px}
+.nums-abc i:nth-child(even){background:transparent;border:none;color:var(--txt3);font-weight:700}
+.nums-abc i:nth-child(4){background:rgba(79,214,201,.12);border-color:rgba(79,214,201,.3)}
+.nums-abc i:nth-child(6){background:rgba(232,199,122,.12);border-color:rgba(232,199,122,.3)}
+.table-tip{display:none;margin-top:6px;text-align:right}
+@media (max-width:899px){.table-tip{display:block}}
+th{color:var(--txt3);font-weight:700;position:sticky;top:0;background:#111a2e}
+.scroll{max-height:330px;overflow:auto;border-radius:10px}
+.verify-item{display:flex;justify-content:space-between;gap:8px;padding:8px;border-radius:10px;background:var(--card2);margin-bottom:6px}
+.verify-item .line2{margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+details summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--txt2)}
+details ol{margin:10px 0 0 18px;font-size:11px;color:var(--txt2);line-height:1.8}
+details code{background:rgba(79,214,201,.1);color:var(--cyan);padding:1px 4px;border-radius:4px;font-size:10px}
+.card.fold{padding:12px}
+.card.fold details>*:not(summary){margin-top:10px}
+.disclaimer{text-align:center;padding:4px 0;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:calc(var(--dock-h) - 12px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:#1c2a47;border:1px solid var(--line);padding:10px 18px;border-radius:24px;font-size:12px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:19;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* 底部控制台：可收起，减少遮挡 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:rgba(10,15,28,.94);border-top:1px solid var(--line);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 -8px 30px rgba(0,0,0,.38);
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+.dock-inner{max-width:480px;margin:0 auto}
+.dock-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dock-head .sec-title{margin:0}
+.dock-body>.row{margin-top:6px}
+.dock.mini .dock-body{display:none}
+.dock.mini{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+@media (min-width:900px){
+  :root{--dock-h:104px}
+  .topbar-in,.dock-inner{max-width:1120px}
+  .wrap{max-width:1120px;display:grid;grid-template-columns:1.12fr .88fr;gap:12px;align-items:start}
+  .col{gap:12px}
+  .dock-body{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:6px;align-items:end}
+  .dock-body>.row{margin-top:0}
+  .dock-body>.progress,.dock-body>#progTxt{grid-column:1/-1}
+  .dock.mini .dock-body{display:none}
+  .scroll{max-height:460px}
+  .duel-card .val{font-size:32px}
+  .chip{width:74px;height:74px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in row between">
+    <div><h1>雨天独家预测</h1><div class="sub">AI智能引擎 · 118种子池 · 双组对应特码</div></div>
+    <span class="badge" id="liveStatus"><span class="dot"></span>初始化</span>
+  </div>
+  <div class="topbar-in draw-row">
+    <div>
+      <div class="tiny" id="latestPeriod">--</div>
+      <div class="balls"><span class="ball" id="b1">-</span><span class="plus">+</span><span class="ball" id="b2">-</span><span class="plus">+</span><span class="ball" id="b3">-</span></div>
+      <div class="muted" id="latestSum">和值：--</div>
+    </div>
+    <div style="text-align:right">
+      <div class="tiny">下期开奖</div>
+      <div id="countdown">--:--</div>
+      <button style="margin-top:4px;padding:5px 10px" id="refreshBtn">↻ 刷新</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="col col-main">
+
+  <section class="card hero" id="predictCard">
+    <div class="sec-title">🎯 下期前瞻 <span class="tiny" id="nextExpect">--</span></div>
+    <div class="mode-tabs" id="modeTabs">
+      <button data-mode="ensemble" class="on">✦ 集成共识</button>
+      <button data-mode="origin" class="old">◈ 原种单种子</button>
+    </div>
+    <div class="lock-bar">
+      <button id="lockPredictBtn">📌 预测锁定</button>
+      <div class="lock-stats" id="lockStats"></div>
+    </div>
+    <div id="predictPanel"><div class="muted" style="text-align:center;padding:18px 0">✦ 请先扫描种子</div></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">📈 滚动样本外对照 <span class="tiny" id="compareMeta">--</span></div>
+    <div id="comparePanel"><div class="muted">扫描后自动生成</div></div>
+  </section>
+
+  <section class="card fold" style="display:none">
+    <details>
+      <summary>🏅 种子排行 TOP10 <span class="tiny">按实战分 · 均匀分段</span></summary>
+      <div id="rankList"><div class="muted">暂无候选</div></div>
+    </details>
+  </section>
+
+  </div>
+  <div class="col col-side">
+
+  <section class="card">
+    <div class="sec-title">最近 30 期逐期 <span class="tiny" id="hitRate">--</span></div>
+    <div class="muted" id="accLine" style="margin-bottom:8px;line-height:1.7">等待种子</div>
+    <div class="scroll"><table><thead><tr><th>期号</th><th>开奖 A B C</th><th>预测双组</th><th>开奖形态</th><th>四特码</th><th id="resHead">集成</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+    <div class="tiny table-tip">表格可左右滑动查看完整列 →</div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">📌 真实战绩 <span class="tiny"><span id="lockCount">0</span> 条 · <button style="padding:2px 8px" id="clearLocks">清空</button></span></div>
+    <div id="lockList"><div class="muted">锁定本期预测，开奖后自动记入真实战绩</div></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">验证记录 <span class="tiny"><span id="verifyCount">0</span> 条 · <button style="padding:2px 8px" id="clearVerify">清空</button></span></div>
+    <div id="verifyList"><div class="muted">开奖后自动生成</div></div>
+  </section>
+
+  <section class="card" style="display:none">
+    <details>
+      <summary>⚙️ 核心逻辑说明（点击展开）</summary>
+      <ol>
+        <li><b>类型映射</b>：和值 0–13 为「小」、14–27 为「大」；偶数为「双」、奇数为「单」，组成四类 <code>小双/小单/大双/大单</code>，每类对应固定和值集合。</li>
+        <li><b>种子哈希投票</b>：以 <code>seed、上期和值、上期三个号码</code> 构造 base，经 mixHash 生成 5 个 0–27 和值；按大小/单双多数投票得出预测类型 predType，同时输出 <code>hashSums</code> 供集成使用。</li>
+        <li><b>序列同异 + 双组规则</b>：0–27 按三条预设序列分组，判断首个哈希和值与上期和值是否同序列；同序列走「保单双换大小」表，异序列走「保大小换单双」表；边缘情形走第 9 条<b>交叉双组</b> <code>小单 + 大双</code>。</li>
+        <li><b>集成共识（新增）</b>：Top10 种子按实战分加权，对四类组投「组票」、对 0–27 和值投「哈希票」；结合最近 31 期和值频率先验（<code>0.5×组票 + 0.5×先验</code>）选出主推/次推双组，不再押注单一种子。</li>
+        <li><b>四特码对应双组</b>：主推/次推各自从<b>本组和值集合</b>中，按 <code>0.35×哈希票 + 0.65×平滑频率先验</code> 取前 2 个，共 4 个特码，界面上下两列与双组一一对应。特码是双组的子集，只改变「以特码形式命中」的标记，不增加覆盖和值数。</li>
+        <li><b>净命中判定</b>：两套口径统一为「和值命中四特码 或 类型命中双组」，<b>13/14 不再自动计中</b>。13、14 仍可能因被选为特码而正常命中，但不再无条件白送；两口径现在完全同标准对照、不再偏向原逻辑。</li>
+        <li><b>滚动样本外对照</b>：<code>walkForwardCheck</code> 对最近 20 期逐期回看，只用该期之前的 31 期对固定种子集重新评分，再比较「原逻辑单种子」与「集成+组内特码」的命中率与净命中率。</li>
+        <li><b>13/14 不自动命中</b>：原先单种子回测里开奖和值为 13 或 14 直接算「自动特码」命中，已移除；回测命中率、滚动对照区间与可信度等级都会按新口径重算，通常原种数值会下降。</li>
+        <li><b>预测可信度</b>：双注下方显示滚动检验的样本外命中率、Wilson 95% 置信区间与原逻辑区间，按区间下界分档标注可信等级；两注各自显示「组票支持率」。区间重叠时明确标注优势未达统计显著，不把小样本波动包装成确定优势。</li>
+        <li><b>回测评分与取样</b>：逐种子回测 30 期，用 <code>加权命中率 × 过拟合惩罚 × 近期惩罚 × 一致性因子</code> 得实战分；硬约束「上期必中 + 最大连错≤1」，分级阈值 + 前 40% 候选池 + 种子均分 10 段各取最优。</li>
+        <li><b>双口径选项</b>：下期前瞻顶部可切换「集成共识 / 原种单种子」，两套预测完全分开；切换时双注、四特码两列、可信度块、逐期表最后一列与验证记录同步换成该口径，滚动对照卡始终同时保留两条作参照。</li>
+        <li><b>预测锁定与真实战绩</b>：点「📌 预测锁定」把当前期的双组、四特码、口径与种子固化存档（本地保存），开奖后只判定一次并写入真实战绩，之后换种子/换口径/重扫都不改写。统计条显示累计命中率、当前连中与最大连中；与「验证记录」（每期自动生成、可随口径变化）和「滚动对照」（历史模拟）完全分离。</li>
+        <li><b>种子池</b>：全量扫描 <code>1–1180000</code>，分 10 轮、每轮 8 线程分块并发，边扫边回收候选；无 Worker 环境自动主线程分段；连续 60 秒无新回收才用已得候选收尾，空池不强行出结果。</li>
+      </ol>
+      <div class="row" style="margin-top:10px"><button id="copyCore">⧉ 复制核心逻辑 JS</button><span class="tiny">纯函数，无页面依赖</span></div>
+    </details>
+  </section>
+
+  <div class="tiny disclaimer">历史回测仅为算法演示，不代表未来结果<br>组内特码不扩大覆盖，请理性对待</div>
+  </div>
+</div>
+<div class="dock" id="dock">
+  <div class="dock-inner">
+    <div class="dock-head">
+      <div class="sec-title">种子控制台 <span class="tiny" id="filterLabel">未筛选</span></div>
+      <button id="dockToggle" style="padding:5px 12px">▾ 收起</button>
+    </div>
+    <div class="dock-body">
+      <div class="row" style="display:none">
+        <select id="seedSelector"><option value="">先扫描生成种子池</option></select>
+        <button id="lockBtn">🔒 锁种子</button>
+      </div>
+      <div class="row">
+        <button class="primary" id="scanBtn">🔍 计算种子 &amp; 回测</button>
+        <button id="aiBtn" style="display:none">✦ AI推荐</button>
+      </div>
+      <div class="progress" id="progWrap" style="display:none"><i id="progBar"></i></div>
+      <div class="tiny" id="progTxt" style="margin-top:4px"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   第一层：CORE —— 全部核心逻辑的单一来源（纯函数、可独立复用）
+   主线程直接调用；Worker 内由 coreFactory.toString() 重建
+   ============================================================ */
+function coreFactory(){
+  const SEQUENCES=[[0,3,9,12,15,18,21,24,27],[1,4,7,10,13,16,19,22,25],[2,5,8,11,14,17,20,23,26]];
+  const RULES={
+    same:{'小双':['小双','大双'],'小单':['小单','大单'],'大双':['大双','小双'],'大单':['大单','小单']},
+    diff:{'小双':['小双','小单'],'小单':['小单','小双'],'大双':['大双','大单'],'大单':['大单','大双']}
+  };
+  const TYPE_NUMS={'小双':[4,6,8,10,12],'小单':[5,7,9,11,13],'大双':[14,16,18,20,22,24],'大单':[15,17,19,21,23]};
+  // 新增第 9 条：交叉双组「小单 + 大双」（既换大小又换单双）
+  const CROSS_GROUPS=['小单','大双'];
+
+  function getType(sum){return (sum<14?'小':'大')+(sum%2===0?'双':'单');}
+  function isSameSeq(a,b){const i=SEQUENCES.findIndex(s=>s.indexOf(a)>=0),j=SEQUENCES.findIndex(s=>s.indexOf(b)>=0);return i>=0&&i===j;}
+  function mixHash(x){let a=(x|0)>>>0;a=Math.imul(a^(a>>>16),2246822507);a=Math.imul(a^(a>>>13),3266489909);a=(a^(a>>>16))>>>0;return a/4294967296;}
+
+  function predictGroups(seed,prevSum,prevNums){
+    const base=(seed*1000003+prevSum*10007+(prevNums[0]||0)*1009+(prevNums[1]||0)*101+(prevNums[2]||0))>>>0;
+    const sums=[mixHash(base+1),mixHash(base*31+17),mixHash(base*131+73),mixHash(base*317+191),mixHash(base*521+397)].map(r=>Math.floor(r*28));
+    let big=0,even=0;
+    sums.forEach(s=>{if(s>=14)big++;if(s%2===0)even++;});
+    const predType=(big>=3?'大':'小')+(even>=3?'双':'单');
+    const predSum=Math.round(sums.reduce((a,b)=>a+b,0)/sums.length);
+    // 交叉触发：5 个哈希和值中「大」与「双」都恰好 2 个（大小/单双投票同时边缘）→ 输出小单+大双
+    if(big===2&&even===2){
+      return {groups:CROSS_GROUPS.slice(),predSum:predSum,predType:predType,rule:'cross',hashSums:sums};
+    }
+    const sameSeq=isSameSeq(sums[0],prevSum);
+    const groups=sameSeq?RULES.same[predType].slice():RULES.diff[predType].slice();
+    return {groups:groups,predSum:predSum,predType:predType,rule:sameSeq?'same':'diff',hashSums:sums};
+  }
+
+  function pickSpecials(seed,groups,prevSum){
+    if(!groups||groups.length<2)return [];
+    const a=TYPE_NUMS[groups[0]]||[],b=TYPE_NUMS[groups[1]]||[];
+    if(!a.length||!b.length)return [];
+    let i1=((seed*17+prevSum*3+7)%a.length+a.length)%a.length;
+    let i2=((seed*31+prevSum*13+23)%a.length+a.length)%a.length;
+    if(i2===i1)i2=(i2+2)%a.length;
+    let j1=((seed*19+prevSum*5+11)%b.length+b.length)%b.length;
+    let j2=((seed*37+prevSum*17+29)%b.length+b.length)%b.length;
+    if(j2===j1)j2=(j2+2)%b.length;
+    return [a[i1],a[i2],b[j1],b[j2]].sort((x,y)=>x-y);
+  }
+
+  /** 单期命中判定：四特码 > 双组（13/14 不自动计中） */
+  function evaluate(real,prev,seed){
+    const cur=predictGroups(seed,prev.sum,prev.nums);
+    const specials=pickSpecials(seed,cur.groups,prev.sum);
+    const realType=real.type||getType(real.sum);
+    const specialHit=specials.indexOf(real.sum)>=0;
+    const groupHit=!specialHit&&cur.groups.indexOf(realType)>=0;
+    return {recs:cur.groups,specials:specials,realType:realType,
+      specialHit:specialHit,groupHit:groupHit,hit:specialHit||groupHit,
+      emoji:specialHit?'🀄️🈵 特':(groupHit?'🀄️组':'🍉'),cls:specialHit?'special':(groupHit?'win':'lose')};
+  }
+
+  /** 完整回测：一次产出逐期明细 rows + 全部指标 */
+  function backtestSeed(seed,history){
+    const max=Math.min(30,history.length-1);
+    if(max<10)return null;
+    const rows=[];let hits=0,hit10=0,hit20=0,specialHits=0,groupHits=0;
+    const hitArray=[];
+    for(let i=0;i<max;i++){
+      const v=evaluate(history[i],history[i+1],seed);
+      rows.push({expect:history[i].expect,nums:history[i].nums,sum:history[i].sum,eval:v});
+      hitArray.push(v.hit);
+      if(v.hit){hits++;if(i<10)hit10++;if(i<20)hit20++;}
+      if(v.specialHit)specialHits++;
+      if(v.groupHit)groupHits++;
+    }
+    const acc30=hits/max*100,acc20=hit20/Math.min(20,max)*100,acc10=hit10/Math.min(10,max)*100;
+    const lastHit=(hitArray.length>0&&hitArray[0])?100:0;
+    let weightedHits=0,totalWeight=0;const rw=[1,2,3,4,5];
+    for(let i=0;i<Math.min(5,hitArray.length);i++){weightedHits+=hitArray[i]?rw[i]:0;totalWeight+=rw[i];}
+    const rwa=totalWeight>0?weightedHits/totalWeight*100:0;
+    let miss10=0,miss30=0,maxConsecutiveMiss=0,cur=0;
+    hitArray.forEach((h,i)=>{
+      if(i<10&&!h)miss10++;
+      if(!h){miss30++;cur++;if(cur>maxConsecutiveMiss)maxConsecutiveMiss=cur;}else cur=0;
+    });
+    const weightedAcc=acc10*0.50+acc20*0.30+acc30*0.20;
+    let overfitPenalty=1.0;const gap=acc30-acc10;
+    if(gap>20)overfitPenalty=0.75;else if(gap>10)overfitPenalty=0.88;else if(gap>5)overfitPenalty=0.95;
+    let recentPenalty=1.0;
+    if(acc10<60)recentPenalty=0.75;else if(acc10<70)recentPenalty=0.85;else if(acc10<80)recentPenalty=0.94;
+    const avgAcc=(acc10+acc20+acc30)/3;
+    const variance=(Math.pow(acc10-avgAcc,2)+Math.pow(acc20-avgAcc,2)+Math.pow(acc30-avgAcc,2))/3;
+    const consistencyFactor=Math.max(0.90,1-Math.sqrt(variance)/60);
+    const composite=weightedAcc*overfitPenalty*recentPenalty*consistencyFactor;
+    const current=predictGroups(seed,history[0].sum,history[0].nums);
+    const currentSpecials=pickSpecials(seed,current.groups,history[0].sum);
+    const aiScore=Math.min(100,Math.round(acc10*0.30+rwa*0.25+acc30*0.20+acc20*0.15+lastHit*0.10));
+    return {
+      seed:seed,acc10:+acc10.toFixed(2),acc20:+acc20.toFixed(2),acc30:+acc30.toFixed(2),
+      rwa:Math.round(rwa),lastHit:lastHit,miss10:miss10,miss30:miss30,maxConsecutiveMiss:maxConsecutiveMiss,
+      composite:+composite.toFixed(2),weightedAcc:+weightedAcc.toFixed(2),
+      overfitPenalty:+overfitPenalty.toFixed(2),recentPenalty:+recentPenalty.toFixed(2),
+      consistencyFactor:+consistencyFactor.toFixed(3),
+      hits:hits,specialHits:specialHits,groupHits:groupHits,total:max,
+      aiScore:{score:aiScore},recs:current.groups,predType:current.predType,specials:currentSpecials,rows:rows
+    };
+  }
+
+  /** 和值频率先验：只用已开奖数据，(count+0.5)/(n+14) 平滑 */
+  function sumPrior(h){
+    const use=h.slice(0,60),cnt=new Array(28).fill(0);
+    use.forEach(x=>{if(x.sum>=0&&x.sum<28)cnt[x.sum]++;});
+    return cnt.map(c=>(c+0.5)/(use.length+14));
+  }
+  /** 集成共识预测：Top种子加权投票 + 频率先验 → 双组 + 各组内特码 */
+  function ensembleForecast(seeds,prev,hist,opts){
+    if(!seeds||!seeds.length||!prev)return null;
+    const o=opts||{},ws=o.weights||seeds.map(()=>0);
+    const prior=sumPrior(hist),TYPES=['小双','小单','大双','大单'];
+    const gv={},sv=new Array(28).fill(0);TYPES.forEach(t=>gv[t]=0);
+    let wsum=0;
+    seeds.forEach((seed,i)=>{
+      const w=0.5+(Number(ws[i])||0)/100;
+      const cur=predictGroups(seed,prev.sum,prev.nums);
+      cur.groups.forEach(t=>gv[t]+=w);
+      (cur.hashSums||[]).forEach(s=>{if(s>=0&&s<28)sv[s]+=w/5;});
+      wsum+=w;
+    });
+    const nz=a=>{const m=Math.max.apply(null,a.concat([1e-9]));return a.map(x=>x/m);};
+    const gp=TYPES.map(t=>TYPE_NUMS[t].reduce((a,s)=>a+prior[s],0));
+    const gt=nz(TYPES.map(t=>gv[t]/wsum)),gpn=nz(gp);
+    const gs=TYPES.map((t,i)=>0.5*gt[i]+0.5*gpn[i]);
+    const groups=TYPES.slice().sort((a,b)=>gs[TYPES.indexOf(b)]-gs[TYPES.indexOf(a)]).slice(0,2);
+    const sn=nz(sv.map(x=>x/wsum)),pn=nz(prior);
+    const ss=prior.map((_,s)=>0.35*sn[s]+0.65*pn[s]);
+    // 四特码归属双组：每组从自身和值集合中按 哈希票+先验 取前 2 个
+    const specialsByGroup={};
+    groups.forEach(t=>{
+      const cand=TYPE_NUMS[t].slice().sort((a,b)=>ss[b]-ss[a]);
+      specialsByGroup[t]=cand.slice(0,2).sort((a,b)=>a-b);
+    });
+    const specials=groups.reduce((a,t)=>a.concat(specialsByGroup[t]),[]).sort((a,b)=>a-b);
+    const cover=groups.reduce((n,t)=>n+TYPE_NUMS[t].length,0);
+    let exp=0;groups.forEach(t=>TYPE_NUMS[t].forEach(s=>exp+=prior[s]));
+    const conf=Math.round((gs[TYPES.indexOf(groups[0])]+gs[TYPES.indexOf(groups[1])])/(Math.max.apply(null,gs)*2)*100);
+    const share={};TYPES.forEach(t=>share[t]=+(gv[t]/(2*wsum)*100).toFixed(1));
+    return {groups:groups,specials:specials,specialsByGroup:specialsByGroup,
+      cover:cover,expect:+(exp*100).toFixed(1),conf:conf,groupShare:share,
+      rule:'ensemble',weights:ws.slice(),votes:{groups:gv,sums:sv}};
+  }
+  /** Wilson 置信区间（95%），返回百分数 [low, high] */
+  function wilson(k,n,z){
+    z=z||1.96;if(!n)return [0,0];
+    const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,
+      h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+    return [+((c-h)*100).toFixed(1),+((c+h)*100).toFixed(1)];
+  }
+  /** 集成预测命中判定：四特码 > 双组（13/14 不自动计中） */
+  function evaluateForecast(real,f){
+    const realType=real.type||getType(real.sum);
+    const specialHit=f.specials.indexOf(real.sum)>=0;
+    const groupHit=!specialHit&&f.groups.indexOf(realType)>=0;
+    return {realType:realType,specialHit:specialHit,groupHit:groupHit,hit:specialHit||groupHit,
+      emoji:specialHit?'🀄️🈵 特':(groupHit?'🀄️组':'🍉'),cls:specialHit?'special':(groupHit?'win':'lose')};
+  }
+  /** 滚动样本外对照：逐期只用该期之前数据重评分，比较原逻辑单种子 vs 集成 */
+  function walkForwardCheck(history,seeds,n){
+    const N=Math.min(n||20,Math.max(0,history.length-32));
+    if(N<3||!seeds||!seeds.length)return null;
+    const rows=[];let oh=0,nh=0,on=0,nn=0;
+    for(let i=0;i<N;i++){
+      const train=history.slice(i+1,i+32),real=history[i],prev=history[i+1];
+      const scored=seeds.map(seed=>{const r=backtestSeed(seed,train);return {seed:seed,score:r?r.composite:0};})
+        .sort((a,b)=>b.score-a.score);
+      const oldEv=evaluate(real,prev,scored[0].seed);
+      const f=ensembleForecast(scored.map(s=>s.seed),prev,train,{weights:scored.map(s=>s.score)});
+      const newEv=evaluateForecast(real,f);
+      rows.push({expect:String(real.expect),nums:real.nums.slice(),sum:real.sum,oldEv:oldEv,newEv:newEv,
+        groups:f.groups,specials:f.specials,specialsByGroup:f.specialsByGroup,cover:f.cover});
+      if(oldEv.hit)oh++;if(newEv.hit)nh++;
+      if(oldEv.hit)on++;if(newEv.hit)nn++;
+    }
+    const p=x=>+(x/N*100).toFixed(1),ci=wilson(nh,N),oci=wilson(oh,N);
+    const significant=p(nh)>p(oh)&&ci[0]>oci[1];
+    let grade='样本较少 · 仅供参考',gcls='low';
+    if(N>=20&&ci[0]>=60&&significant){grade='较高可信';gcls='hi';}
+    else if(N>=20&&ci[0]>=50){grade='中等可信';gcls='mid';}
+    else if(N>=20){grade='偏低 · 谨慎参考';gcls='low';}
+    return {n:N,rows:rows,oldAcc:p(oh),newAcc:p(nh),oldNetAcc:p(on),newNetAcc:p(nn),
+      lift:+(p(nh)-p(oh)).toFixed(1),netLift:+(p(nn)-p(on)).toFixed(1),
+      ci:ci,oldCi:oci,grade:grade,gcls:gcls,significant:significant};
+  }
+
+  function calcSeedLimit(history){
+    if(history.length<4)return 10000;
+    const exp=String(history[0].expect).slice(-2)+String(history[1].expect).slice(-2)+String(history[2].expect).slice(-2);
+    const combined=parseInt(exp),latestSum=history[0].sum;
+    if(latestSum===0||isNaN(combined))return 10000;
+    const limit=Math.floor(combined/latestSum);
+    return limit>0?limit:10000;
+  }
+  function passHardConstraint(c){return c.lastHit===100&&c.maxConsecutiveMiss<=1;}
+  function compareByComposite(a,b){
+    if(b.composite!==a.composite)return b.composite-a.composite;
+    if(b.acc10!==a.acc10)return b.acc10-a.acc10;
+    return b.acc30-a.acc30;
+  }
+  /** 分级阈值 + 前40%候选池 + 种子数值均分10段各取最优 */
+  function pickUniformTop10(candidates){
+    if(!candidates||!candidates.length)return {picks:[],label:'无候选'};
+    const base=candidates.filter(passHardConstraint);
+    const workingSet=base.length>=30?base:candidates;
+    let pool=workingSet.filter(c=>c.miss10===0&&c.miss30<=1),label='🔒 严格模式（10期0失误·30期≤1）';
+    if(pool.length<30){pool=workingSet.filter(c=>c.miss10<=1&&c.miss30<=2);label='⚖️ 标准模式（10期≤1·30期≤2）';}
+    if(pool.length<30){pool=workingSet.filter(c=>c.miss10<=2&&c.miss30<=4);label='🔓 宽松模式（10期≤2·30期≤4）';}
+    if(pool.length<30){pool=workingSet;label='🌐 兜底模式（保留最近必中+无连错）';}
+    const sortedByComp=pool.slice().sort(compareByComposite);
+    const topPool=sortedByComp.slice(0,Math.max(50,Math.floor(sortedByComp.length*0.4)));
+    const sortedBySeed=topPool.slice().sort((a,b)=>a.seed-b.seed);
+    const minSeed=sortedBySeed[0].seed,maxSeed=sortedBySeed[sortedBySeed.length-1].seed;
+    const NUM=10,picks=[],used={};
+    if(minSeed===maxSeed)return {picks:sortedByComp.slice(0,NUM),label:label};
+    const range=maxSeed-minSeed;
+    for(let i=0;i<NUM;i++){
+      const lo=minSeed+range*i/NUM,hi=minSeed+range*(i+1)/NUM;
+      let best=null;
+      for(const c of sortedBySeed){
+        const inRange=(i===NUM-1)?(c.seed>=lo&&c.seed<=hi):(c.seed>=lo&&c.seed<hi);
+        if(inRange&&!used[c.seed]&&(!best||compareByComposite(c,best)<0))best=c;
+      }
+      if(best){picks.push(best);used[best.seed]=1;}
+    }
+    for(const c of sortedByComp){if(picks.length>=NUM)break;if(!used[c.seed]){picks.push(c);used[c.seed]=1;}}
+    picks.sort(compareByComposite);
+    return {picks:picks,label:label};
+  }
+  /** 手写时间解析：兼容 Safari 的 "YYYY-MM-DD HH:mm:ss" */
+  function parseLocalMs(v){
+    if(typeof v==='number'&&isFinite(v))return v<1e12?v*1000:v;
+    const s=String(v==null?'':v).trim();
+    if(/^\d{10,13}$/.test(s)){const n=+s;return n<1e12?n*1000:n;}
+    const m=s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+    if(!m)return 0;
+    return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-8,+m[5],+(m[6]||0));
+  }
+  return {SEQUENCES:SEQUENCES,RULES:RULES,TYPE_NUMS:TYPE_NUMS,CROSS_GROUPS:CROSS_GROUPS,getType:getType,isSameSeq:isSameSeq,
+    mixHash:mixHash,predictGroups:predictGroups,pickSpecials:pickSpecials,evaluate:evaluate,
+    backtestSeed:backtestSeed,calcSeedLimit:calcSeedLimit,passHardConstraint:passHardConstraint,
+    compareByComposite:compareByComposite,pickUniformTop10:pickUniformTop10,parseLocalMs:parseLocalMs,
+    sumPrior:sumPrior,ensembleForecast:ensembleForecast,evaluateForecast:evaluateForecast,walkForwardCheck:walkForwardCheck,wilson:wilson};
+}
+const CORE=coreFactory();
+
+/* ============================================================
+   第二层：Worker —— 复用同一份 CORE 源码并行暴力扫描
+   ============================================================ */
+const workerBody=
+  'self.onmessage=function(e){'+
+  'var d=e.data;if(d.action!=="scan")return;'+
+  'var start=d.startSeed||1,total=d.seedLimit-start+1;'+
+  'if(total<=0){self.postMessage({type:"done",results:[]});return;}'+
+  'var results=[],count=0,BATCH=2000;'+
+  'for(var seed=start;seed<=d.seedLimit;seed++){'+
+  'var r=CORE.backtestSeed(seed,d.history);if(r){r.rows=null;results.push(r);}'+
+  'count++;if(count%BATCH===0){self.postMessage({type:"progress",value:Math.min(99,Math.round(count/total*100)),batch:results.splice(0,results.length)});}'+
+  '}'+
+  'results.sort(function(a,b){return b.composite-a.composite;});'+
+  'self.postMessage({type:"done",results:results.slice(0,1000)});};';
+const workerCode='const CORE=('+coreFactory.toString()+')();\n'+workerBody;
+const workerUrl=(typeof URL.createObjectURL==='function')?URL.createObjectURL(new Blob([workerCode],{type:'application/javascript'})):'';
+let inlineFallback=false;
+try{if(!workerUrl)throw new Error('blob url unavailable');const probe=new Worker(workerUrl);probe.terminate();}catch(e){inlineFallback=true;}
+function makeInlineWorker(){
+  const cbs={};
+  const fakeSelf={postMessage:m=>setTimeout(()=>{if(cbs.onmessage)cbs.onmessage({data:m});},0)};
+  try{(new Function('self',workerCode))(fakeSelf);}catch(e){setTimeout(()=>{if(cbs.onerror)cbs.onerror(e);},0);}
+  return {postMessage:d=>setTimeout(()=>{try{fakeSelf.onmessage({data:d});}catch(e){if(cbs.onerror)cbs.onerror(e);}},0),
+    terminate:()=>{},set onmessage(f){cbs.onmessage=f;},set onerror(f){cbs.onerror=f;}};
+}
+
+/* ============================================================
+   第三层：数据层 —— 多源并发 / 缓存 / 内置兜底 / 轮询
+   ============================================================ */
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=n=>(n===undefined||n===null)?'--':(Number(n)<10?'0'+n:String(n));
+let history=[],currentSeed=null,scannedSeeds=[],seedScores={},scanning=false,locked=false;
+let countdownTimer=0,nextOpentimeMs=0,lastCountdownBase=0,lastAutoFetch=0,verifyRecords=[],suppressed=new Set(),scanWorkers=[],filterLabel='未筛选';
+const GROUP_COLORS={'小双':'#ff9aa8','小单':'#e8c77a','大双':'#ffc28a','大单':'#7ce0a8'};
+let compareCache=null,viewMode='ensemble',lockRecords=[],seedChosen=false;
+try{lockRecords=JSON.parse(localStorage.getItem('suchenLocks')||'[]');if(!Array.isArray(lockRecords))lockRecords=[];}catch(e){lockRecords=[];}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function formatTime(ms){if(ms<=0)return '00:00';const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function setStatus(html){$('liveStatus').innerHTML='<span class="dot"></span>'+html;}
+
+const EMBED_ROWS = [["3514749","9+0+1",10,"小双","2026-12-05 11:04:00"],["3514748","4+7+4",15,"大单","2026-12-05 11:00:30"],["3514747","8+5+5",18,"大双","2026-12-05 10:57:00"],["3514746","3+3+4",10,"小双","2026-12-05 10:53:30"],["3514745","6+9+9",24,"大双","2026-12-05 10:50:00"],["3514744","4+9+0",13,"小单","2026-12-05 10:46:30"],["3514743","8+9+6",23,"大单","2026-12-05 10:43:00"],["3514742","8+8+0",16,"大双","2026-12-05 10:39:30"],["3514741","4+4+9",17,"大单","2026-12-05 10:36:00"],["3514740","6+8+1",15,"大单","2026-12-05 10:32:30"],["3514739","0+5+2",7,"小单","2026-12-05 10:29:00"],["3514738","5+6+6",17,"大单","2026-12-05 10:25:30"],["3514737","4+5+9",18,"大双","2026-12-05 10:22:00"],["3514736","7+4+6",17,"大单","2026-12-05 10:18:30"],["3514735","9+7+1",17,"大单","2026-12-05 10:15:00"],["3514734","5+8+0",13,"小单","2026-12-05 10:11:30"],["3514733","9+9+5",23,"大单","2026-12-05 10:08:00"],["3514732","5+9+5",19,"大单","2026-12-05 10:04:30"],["3514731","9+7+7",23,"大单","2026-12-05 10:01:00"],["3514730","9+4+7",20,"大双","2026-12-05 09:57:30"],["3514729","4+7+4",15,"大单","2026-12-05 09:54:00"],["3514728","9+2+3",14,"大双","2026-12-05 09:50:30"],["3514727","9+9+9",27,"大单","2026-12-05 09:47:00"],["3514726","9+4+7",20,"大双","2026-12-05 09:43:30"],["3514725","0+3+6",9,"小单","2026-12-05 09:40:00"],["3514724","1+9+6",16,"大双","2026-12-05 09:36:30"],["3514723","7+0+2",9,"小单","2026-12-05 09:33:00"],["3514722","3+8+1",12,"小双","2026-12-05 09:29:30"],["3514721","8+6+1",15,"大单","2026-12-05 09:26:00"],["3514720","1+0+8",9,"小单","2026-12-05 09:22:30"],["3514719","1+3+4",8,"小双","2026-12-05 09:19:00"],["3514718","3+9+0",12,"小双","2026-12-05 09:15:30"],["3514717","3+8+0",11,"小单","2026-12-05 09:12:00"],["3514716","1+3+6",10,"小双","2026-12-05 09:08:30"],["3514715","8+7+7",22,"大双","2026-12-05 09:05:00"],["3514714","6+8+8",22,"大双","2026-12-05 09:01:30"],["3514713","8+4+0",12,"小双","2026-12-05 08:58:00"],["3514712","2+0+3",5,"小单","2026-12-05 08:54:30"],["3514711","2+3+5",10,"小双","2026-12-05 08:51:00"],["3514710","7+7+2",16,"大双","2026-12-05 08:47:30"],["3514709","5+4+7",16,"大双","2026-12-05 08:44:00"],["3514708","7+9+8",24,"大双","2026-12-05 08:40:30"],["3514707","1+7+8",16,"大双","2026-12-05 08:37:00"],["3514706","8+5+4",17,"大单","2026-12-05 08:33:30"],["3514705","9+2+7",18,"大双","2026-12-05 08:30:00"],["3514704","1+9+1",11,"小单","2026-12-05 08:26:30"],["3514703","9+0+3",12,"小双","2026-12-05 08:23:00"],["3514702","5+3+8",16,"大双","2026-12-05 08:19:30"],["3514701","0+0+0",0,"小双","2026-12-05 08:16:00"],["3514700","6+0+6",12,"小双","2026-12-05 08:12:30"],["3514699","1+7+5",13,"小单","2026-12-05 08:09:00"],["3514698","4+4+5",13,"小单","2026-12-05 08:05:30"],["3514697","0+4+0",4,"小双","2026-12-05 08:02:00"],["3514696","1+3+5",9,"小单","2026-12-05 07:58:30"],["3514695","3+1+2",6,"小双","2026-12-05 07:55:00"],["3514694","5+7+9",21,"大单","2026-12-05 07:51:30"],["3514693","0+1+0",1,"小单","2026-12-05 07:48:00"],["3514692","1+0+9",10,"小双","2026-12-05 07:44:30"],["3514691","9+4+7",20,"大双","2026-12-05 07:41:00"],["3514690","6+4+5",15,"大单","2026-12-05 07:37:30"],["3514689","7+8+8",23,"大单","2026-12-05 07:34:00"],["3514688","7+9+1",17,"大单","2026-12-05 07:30:30"],["3514687","7+3+7",17,"大单","2026-12-05 07:27:00"],["3514686","4+9+7",20,"大双","2026-12-05 07:23:30"],["3514685","4+1+4",9,"小单","2026-12-05 07:20:00"],["3514684","9+2+8",19,"大单","2026-12-05 07:16:30"],["3514683","2+4+3",9,"小单","2026-12-05 07:13:00"],["3514682","6+1+1",8,"小双","2026-12-05 07:09:30"],["3514681","0+5+5",10,"小双","2026-12-05 07:06:00"],["3514680","6+9+9",24,"大双","2026-12-05 07:02:30"],["3514679","3+3+4",10,"小双","2026-12-05 06:59:00"],["3514678","5+7+5",17,"大单","2026-12-05 06:55:30"],["3514677","8+7+3",18,"大双","2026-12-05 06:52:00"],["3514676","4+3+4",11,"小单","2026-12-05 06:48:30"],["3514675","0+3+7",10,"小双","2026-12-05 06:45:00"],["3514674","5+7+8",20,"大双","2026-12-05 06:41:30"],["3514673","9+8+6",23,"大单","2026-12-05 06:38:00"],["3514672","7+3+2",12,"小双","2026-12-05 06:34:30"],["3514671","9+7+4",20,"大双","2026-12-05 06:31:00"],["3514670","0+1+3",4,"小双","2026-12-05 06:27:30"],["3514669","9+0+8",17,"大单","2026-12-05 06:24:00"],["3514668","0+6+9",15,"大单","2026-12-05 06:20:30"],["3514667","4+0+2",6,"小双","2026-12-05 06:17:00"],["3514666","7+0+3",10,"小双","2026-12-05 06:13:30"],["3514665","7+1+5",13,"小单","2026-12-05 06:10:00"],["3514664","6+9+1",16,"大双","2026-12-05 06:06:30"],["3514663","3+0+8",11,"小单","2026-12-05 06:03:00"],["3514662","8+7+6",21,"大单","2026-12-05 05:59:30"],["3514661","8+9+5",22,"大双","2026-12-05 05:56:00"],["3514660","1+1+4",6,"小双","2026-12-05 05:52:30"],["3514659","7+6+5",18,"大双","2026-12-05 05:49:00"],["3514658","3+9+4",16,"大双","2026-12-05 05:45:30"],["3514657","6+2+6",14,"大双","2026-12-05 05:42:00"],["3514656","7+2+1",10,"小双","2026-12-05 05:38:30"],["3514655","9+1+4",14,"大双","2026-12-05 05:35:00"],["3514654","5+2+5",12,"小双","2026-12-05 05:31:30"],["3514653","6+6+0",12,"小双","2026-12-05 05:28:00"],["3514652","6+3+1",10,"小双","2026-12-05 05:24:30"],["3514651","1+0+8",9,"小单","2026-12-05 05:21:00"],["3514650","5+8+3",16,"大双","2026-12-05 05:17:30"]];
+
+function buildEmbed(){return EMBED_ROWS.map(r=>({expect:String(r[0]),nums:String(r[1]).split('+').map(Number),sum:r[2],type:r[3],opentime:CORE.parseLocalMs(r[4])}));}
+const API_LIST=[
+ {name:'主源',url:'https://pc28.help/api/kj.json?nbr=120',parser:json=>{
+   if(!json||!Array.isArray(json.data))return null;
+   return json.data.map(it=>{const nums=String(it.number||'').split('+').map(Number);
+     if(nums.length!==3||nums.some(n=>isNaN(n)))return null;
+     const sum=parseInt(it.num),s=isNaN(sum)?nums.reduce((a,b)=>a+b,0):sum;
+     return {expect:String(it.nbr),nums:nums,sum:s,type:it.combination||CORE.getType(s),opentime:CORE.parseLocalMs((it.date||'')+' '+(it.time||''))};}).filter(Boolean);}},
+ {name:'备源',url:'https://pc28.help/api/kj.json?nbr=60',parser:json=>{
+   if(!json||!Array.isArray(json.data))return null;
+   return json.data.map(it=>{const nums=String(it.number||'').split('+').map(Number);
+     if(nums.length!==3||nums.some(n=>isNaN(n)))return null;
+     const sum=parseInt(it.num),s=isNaN(sum)?nums.reduce((a,b)=>a+b,0):sum;
+     return {expect:String(it.nbr),nums:nums,sum:s,type:it.combination||CORE.getType(s),opentime:CORE.parseLocalMs((it.date||'')+' '+(it.time||''))};}).filter(Boolean);}},
+ {name:'镜像',url:'https://jnd28.pw/api/kj?limit=120',parser:json=>{
+   const arr=json&&(json.data||json.list);if(!Array.isArray(arr))return null;
+   return arr.map(it=>{const nums=String(it.pc28||it.number||it.opencode||'').split(/[+,]/).map(Number);
+     if(nums.length!==3||nums.some(n=>isNaN(n)))return null;
+     const sum=parseInt(it.he!=null?it.he:it.num),s=isNaN(sum)?nums.reduce((a,b)=>a+b,0):sum;
+     return {expect:String(it.qh!=null?it.qh:it.nbr),nums:nums,sum:s,type:it.zh||it.combination||CORE.getType(s),opentime:CORE.parseLocalMs((it.date||'')+' '+(it.time||''))};}).filter(Boolean);}},
+ {name:'备用通道',url:'https://super.pc28998.com/history/JND28',parser:json=>{
+   if(!json||!Array.isArray(json.data))return null;
+   return json.data.map(it=>{const nums=String(it.opencode||'').split(/[+,]/).map(Number);
+     if(nums.length!==3||nums.some(n=>isNaN(n)))return null;
+     const s=nums.reduce((a,b)=>a+b,0);
+     return {expect:String(it.expect),nums:nums,sum:s,type:CORE.getType(s),opentime:CORE.parseLocalMs(it.opentime!=null?it.opentime:(it.opentime_text||''))};}).filter(Boolean);}}
+];
+
+/* ---------- 本地缓存 ---------- */
+const CACHE_KEY='suchenCache';
+function loadCache(){try{const r=JSON.parse(localStorage.getItem(CACHE_KEY)||'[]');return Array.isArray(r)?r:[];}catch(e){return[];}}
+function saveCache(rows){try{localStorage.setItem(CACHE_KEY,JSON.stringify(rows.slice(0,150)));}catch(e){}}
+
+/* ---------- 数据获取：多源并发，取最新期号 ---------- */
+async function fetchData(){
+  const tasks=API_LIST.map(api=>Promise.resolve()
+    .then(()=>fetch(api.url,{cache:'no-store'}))
+    .then(r=>r.json())
+    .then(j=>({name:api.name,rows:api.parser(j)}))
+    .catch(()=>null));
+  try{
+    const results=await Promise.allSettled(tasks);
+    let best=null,bestExp=-1,bestName='';
+    results.forEach(r=>{
+      const v=r.status==='fulfilled'?r.value:null;
+      if(!v||!v.rows||!v.rows.length)return;
+      const exp=parseInt(v.rows[0].expect)||0;
+      if(exp>bestExp){bestExp=exp;best=v.rows;bestName=v.name;}
+    });
+    if(best&&best.length){applyHistory(best,true,bestName);return true;}
+  }catch(e){}
+  const cached=loadCache();
+  if(cached.length){applyHistory(cached,false,'本地缓存');return true;}
+  applyHistory(buildEmbed(),false,'内置兜底');
+  setStatus('⚠️ 接口未通 · 使用内置数据');
+  return false;
+}
+
+function applyHistory(rows,live,srcName){
+  const list=(rows||[]).filter(i=>i&&Array.isArray(i.nums)&&i.nums.length===3&&i.sum>=0&&i.sum<=27)
+    .sort((a,b)=>parseInt(b.expect)-parseInt(a.expect)).slice(0,200);
+  if(!list.length)return false;
+  const hasNew=history.length&&history[0].expect!==list[0].expect;
+  history=list;
+  saveCache(list);
+  renderTopbar();
+  scheduleNext();
+  settleLocks();
+  computeVerify();
+  if(scannedSeeds.length){computeCompare();}
+  renderHistoryTable();
+  renderPredict();
+  renderVerify();
+  if(live)setStatus('✅ '+srcName+' · 最新 '+list[0].expect);
+  if(hasNew){/* 新期到来：锁定记录在下一轮结算 */}
+  return true;
+}
+
+/* ---------- 顶栏：最新开奖 + 倒计时 ---------- */
+function renderTopbar(){
+  if(!history.length)return;
+  const d=history[0];
+  $('latestPeriod').textContent='第 '+d.expect+' 期';
+  $('b1').textContent=fmt(d.nums[0]);$('b2').textContent=fmt(d.nums[1]);$('b3').textContent=fmt(d.nums[2]);
+  $('latestSum').textContent='和值：'+d.sum+' · '+(d.type||CORE.getType(d.sum));
+}
+function scheduleNext(){
+  if(!history.length||!history[0].opentime)return;
+  let t=history[0].opentime+180000; /* JND28 每 3 分钟一期 */
+  const now=Date.now();
+  while(t<=now)t+=180000;
+  nextOpentimeMs=t;lastCountdownBase=now;
+}
+function tickCountdown(){
+  if(!nextOpentimeMs)return;
+  const left=nextOpentimeMs-Date.now();
+  $('countdown').textContent=formatTime(left);
+  if(left<=0)scheduleNext();
+}
+
+/* ---------- 当前预测（双口径）---------- */
+function currentSeedValue(){
+  if(currentSeed!=null)return currentSeed;
+  if(scannedSeeds.length)return scannedSeeds[0].seed;
+  const e=parseInt(history[0]&&history[0].expect)||1;
+  return 1+Math.floor(CORE.mixHash(e*131+7)*599999);
+}
+function currentForecast(){
+  const prev=history[0];
+  if(viewMode==='ensemble'&&scannedSeeds.length){
+    const seeds=scannedSeeds.map(s=>s.seed);
+    const weights=scannedSeeds.map(s=>s.composite);
+    const f=CORE.ensembleForecast(seeds,prev,history,{weights:weights});
+    return {mode:'ensemble',seed:scannedSeeds[0].seed,groups:f.groups,specials:f.specials,
+      specialsByGroup:f.specialsByGroup,cover:f.cover,expect:f.expect,conf:f.conf,
+      groupShare:f.groupShare,rule:'集成共识'};
+  }
+  const seed=currentSeedValue();
+  const cur=CORE.predictGroups(seed,prev.sum,prev.nums);
+  const specials=CORE.pickSpecials(seed,cur.groups,prev.sum);
+  const byGroup={};
+  cur.groups.forEach(g=>byGroup[g]=[]);
+  specials.forEach(s=>{for(const g of cur.groups){if((CORE.TYPE_NUMS[g]||[]).indexOf(s)>=0){byGroup[g].push(s);break;}}});
+  cur.groups.forEach(g=>{byGroup[g]=(byGroup[g]||[]).sort((a,b)=>a-b).slice(0,2);});
+  const cover=cur.groups.reduce((n,g)=>n+(CORE.TYPE_NUMS[g]||[]).length,0);
+  return {mode:'origin',seed:seed,groups:cur.groups,specials:specials,specialsByGroup:byGroup,
+    cover:cover,expect:null,conf:null,groupShare:null,rule:'原种单种子 · 规则'+(cur.rule||'')};
+}
+
+/* ---------- 预测面板渲染 ---------- */
+function renderPredict(){
+  const box=$('predictPanel');
+  if(!history.length){box.innerHTML='<div class="muted" style="text-align:center;padding:18px 0">等待开奖数据</div>';return;}
+  if(!scannedSeeds.length&&viewMode==='ensemble'){
+    box.innerHTML='<div class="muted" style="text-align:center;padding:18px 0">✦ 请先扫描种子，再生成集成共识</div>';return;
+  }
+  const f=currentForecast();
+  $('nextExpect').textContent='第 '+String(+history[0].expect+1)+' 期';
+  const c0=GROUP_COLORS[f.groups[0]]||'#eaf1ff',c1=GROUP_COLORS[f.groups[1]]||'#eaf1ff';
+  const shareHtml=g=>f.groupShare&&f.groupShare[g]!=null?`<span class="sup">组票 ${f.groupShare[g]}%</span>`:'<span class="sup">单种子直推</span>';
+
+  /* 可信度块：滚动样本外 Wilson 区间 */
+  let trustHtml='';
+  if(compareCache){
+    const main=viewMode==='ensemble'?{acc:compareCache.newAcc,ci:compareCache.ci,tag:'集成共识'}
+      :{acc:compareCache.oldAcc,ci:compareCache.oldCi,tag:'原种单种子'};
+    const alt=viewMode==='ensemble'?{acc:compareCache.oldAcc,ci:compareCache.oldCi,tag:'原逻辑'}
+      :{acc:compareCache.newAcc,ci:compareCache.ci,tag:'集成'};
+    const sigNote=compareCache.significant?'区间不重叠 · 优势统计显著':'区间重叠 · 优势未达统计显著';
+    trustHtml=`
+    <div class="trust">
+      <div class="trust-head"><span class="tt">🛡 预测可信度（滚动样本外 ${compareCache.n} 期）</span>
+        <span class="trust-grade ${compareCache.gcls}">${compareCache.grade}</span></div>
+      <div class="trust-main"><b>${main.acc}%</b><span>${main.tag} · Wilson 95% CI ${main.ci[0]}% ~ ${main.ci[1]}%</span></div>
+      <div class="trust-bar"><i style="width:${Math.min(100,main.acc)}%"></i></div>
+      <div class="trust-ci">对照 ${alt.tag}：${alt.acc}%（CI ${alt.ci[0]}% ~ ${alt.ci[1]}%）· ${sigNote}</div>
+    </div>`;
+  }
+
+  /* 四特码：上下两列对应双组 */
+  const specCols=f.groups.map((g,i)=>{
+    const list=(f.specialsByGroup[g]||[]);
+    const chips=list.map(s=>`<span class="chip" style="color:${GROUP_COLORS[g]};border-color:${GROUP_COLORS[g]}"><i>特</i>${s}</span>`).join('');
+    return `<div class="spec-col" style="--c:${GROUP_COLORS[g]}">
+      <div class="ct">${g} · 特码</div><div class="chips">${chips||'<span class="muted">--</span>'}</div></div>`;
+  }).join('');
+
+  const statsHtml=`
+  <div class="stats">
+    <div class="stat"><span>覆盖和值</span><strong>${f.cover} 个</strong></div>
+    <div class="stat"><span>口径</span><strong>${f.mode==='ensemble'?'集成':'原种'}</strong></div>
+    <div class="stat"><span>种子</span><strong>${f.seed}</strong></div>
+    <div class="stat"><span>规则</span><strong style="font-size:10px">${f.rule}</strong></div>
+  </div>`;
+
+  box.innerHTML=`
+    <div class="duel">
+      <div class="duel-card"><span class="idx">主推双组</span>
+        <span class="val" style="color:${c0}">${f.groups[0]}</span>${shareHtml(f.groups[0])}</div>
+      <div class="vs">VS</div>
+      <div class="duel-card"><span class="idx">次推双组</span>
+        <span class="val" style="color:${c1}">${f.groups[1]}</span>${shareHtml(f.groups[1])}</div>
+    </div>
+    ${trustHtml}
+    <div class="spec-label">▼ 四特码（双组子集 · 上下对应）</div>
+    <div class="spec-pair">${specCols}</div>
+    ${statsHtml}
+    <div class="hero-note muted" style="font-size:10px">四特码是双组的子集，只标记「特码命中」，不扩大覆盖和值</div>`;
+}
+
+/* ---------- 滚动样本外对照 ---------- */
+function computeCompare(){
+  if(!scannedSeeds.length||history.length<33)return;
+  const seeds=scannedSeeds.map(s=>s.seed);
+  compareCache=CORE.walkForwardCheck(history,seeds,20);
+  renderCompare();
+}
+function renderCompare(){
+  const box=$('comparePanel'),meta=$('compareMeta');
+  if(!compareCache){box.innerHTML='<div class="muted">扫描后自动生成</div>';meta.textContent='--';return;}
+  meta.textContent=`样本外 ${compareCache.n} 期 · ${compareCache.grade}`;
+  const row=(name,acc,net,ci,cls)=>`
+    <div class="cmp-row"><span class="cmp-name">${name}</span>
+      <div class="cmp-bar"><i class="${cls}" style="width:${Math.min(100,acc)}%"></i></div>
+      <b>${acc}%</b></div>
+    <div class="trust-ci" style="font-size:10px">净命中 ${net}% · CI ${ci[0]}%~${ci[1]}%</div>`;
+  box.innerHTML=`
+    ${row('原种单种子',compareCache.oldAcc,compareCache.oldNetAcc,compareCache.oldCi,'old')}
+    ${row('集成共识',compareCache.newAcc,compareCache.newNetAcc,compareCache.ci,'new')}
+    <div class="cmp-note trust-ci">命中率提升 <b class="cyan">${compareCache.lift>0?'+':''}${compareCache.lift}%</b> ·
+      净命中提升 <b class="cyan">${compareCache.netLift>0?'+':''}${compareCache.netLift}%</b> ·
+      ${compareCache.significant?'✅ 区间不重叠，优势统计显著':'⚠ 区间重叠，优势未达统计显著'}</div>`;
+}
+
+/* ---------- 种子扫描：8 线程分块并发 ---------- */
+function runScan(){
+  if(scanning)return;
+  if(history.length<32){toast('历史数据不足，无法回测');return;}
+  scanning=true;scanWorkers=[];
+  const SEED_MAX=1180000; /* 全量种子池 1–1180000 */
+  const CHUNKS=8;
+  const ROUND_SIZE=120000; /* 每轮 12 万，8 块并发，手机可跑完一轮 */
+  const all=[];let done=0,progress=0,lastProg=Date.now();
+  let cursor=1,roundNo=0,roundTotal=Math.ceil(SEED_MAX/ROUND_SIZE);
+  $('progWrap').style.display='block';$('progBar').style.width='0%';
+  $('progTxt').textContent='正在扫描 1–'+SEED_MAX+' 种子池…';
+  const finish=()=>{
+    scanning=false;clearTimeout(runScan._t);
+    scanWorkers.forEach(w=>{try{w.terminate();}catch(e){}});
+    if(!all.length){
+      $('progWrap').style.display='none';
+      toast('本轮未筛出达标种子，请再点一次扫描');
+      return;
+    }
+    all.sort(CORE.compareByComposite);
+    const picked=CORE.pickUniformTop10(all);
+    scannedSeeds=picked.picks;filterLabel=picked.label;$('filterLabel').textContent=filterLabel;
+    scannedSeeds.forEach(s=>seedScores[s.seed]=s.composite);
+    /* 自动锁定实战分最高的最优种子，无需手动选择 */
+    const best=scannedSeeds[0];
+    if(best){currentSeed=best.seed;seedChosen=true;}
+    $('progWrap').style.display='none';
+    renderRank();renderSeedSelector();computeCompare();renderPredict();renderHistoryTable();computeVerify();renderVerify();
+    toast('扫描完成 · 已自动锁定最优种子 #'+(best?best.seed:'-')+'（实战分 '+(best?best.composite:'-')+'）');
+  };
+  const runRound=()=>{
+    if(cursor>SEED_MAX){finish();return;}
+    roundNo++;
+    const start=cursor,end=Math.min(SEED_MAX,cursor+ROUND_SIZE-1);
+    cursor=end+1;
+    const per=Math.ceil((end-start+1)/CHUNKS);
+    let roundDone=0;
+    const mkWorker=(s,e)=>{
+      const w=inlineFallback?makeInlineWorker():new Worker(workerUrl);
+      w.onmessage=ev=>{
+        const d=ev.data;
+        if(d.type==='progress'){
+          if(d.batch&&d.batch.length)all.push(...d.batch);
+          const scannedSoFar=(start-1)+(d.value/100)*(end-start+1);
+          progress=Math.min(99,Math.round(scannedSoFar/SEED_MAX*100));
+          $('progBar').style.width=progress+'%';lastProg=Date.now();
+          $('progTxt').textContent=`第 ${roundNo}/${roundTotal} 轮 · 总进度 ${progress}% · 回收候选 ${all.length}`;
+        }
+        else if(d.type==='done'){if(d.results)all.push(...d.results);roundDone++;done++;
+          $('progTxt').textContent=`第 ${roundNo}/${roundTotal} 轮 · 回收候选 ${all.length}`;
+          if(roundDone>=CHUNKS)setTimeout(runRound,120);}
+      };
+      w.onerror=()=>{roundDone++;if(roundDone>=CHUNKS)setTimeout(runRound,120);};
+      scanWorkers.push(w);
+      w.postMessage({action:'scan',startSeed:s,seedLimit:e,history:history.slice(0,31)});
+    };
+    for(let i=0;i<CHUNKS;i++){
+      const s=start+i*per,e=Math.min(end,s+per-1);
+      if(s>end)break;
+      if(inlineFallback){
+        setTimeout(()=>{const r=scanInlineRange(s,e);all.push(...r);roundDone++;
+          if(roundDone>=CHUNKS)setTimeout(runRound,120);},i*30);
+      }else{mkWorker(s,e);}
+    }
+  };
+  runRound();
+  /* 停滞检测：连续 60 秒无新回收才收尾，正常多轮接力不受影响 */
+  clearTimeout(runScan._t);
+  const stallCheck=()=>{
+    if(!scanning)return;
+    if(Date.now()-lastProg>60000){finish();return;}
+    runScan._t=setTimeout(stallCheck,5000);
+  };
+  runScan._t=setTimeout(stallCheck,5000);
+}
+function scanInlineRange(start,end){
+  const out=[];
+  for(let seed=start;seed<=end;seed++){const r=CORE.backtestSeed(seed,history.slice(0,31));if(r){r.rows=null;out.push(r);}}
+  return out.sort((a,b)=>b.composite-a.composite).slice(0,1000);
+}
+
+/* ---------- 种子排行 + 下拉选择 ---------- */
+function renderRank(){
+  const box=$('rankList');
+  if(!scannedSeeds.length){box.innerHTML='<div class="muted">暂无候选</div>';return;}
+  const max=scannedSeeds[0].composite||1;
+  box.innerHTML=scannedSeeds.map((s,i)=>`
+    <div class="rank-item ${currentSeed===s.seed?'cur':''}" data-seed="${s.seed}">
+      <span class="no">${i+1}</span><span class="sd">#${s.seed}</span>
+      <div class="bar"><i style="width:${(s.composite/max*100).toFixed(1)}%"></i></div>
+      <span class="cp">${s.composite}</span></div>`).join('');
+  box.querySelectorAll('.rank-item').forEach(el=>el.addEventListener('click',()=>{
+    currentSeed=parseInt(el.dataset.seed);seedChosen=true;renderRank();renderSeedSelector();renderPredict();renderHistoryTable();computeVerify();renderVerify();
+    toast('已选定种子 '+currentSeed);
+  }));
+}
+function renderSeedSelector(){
+  const sel=$('seedSelector');
+  if(!scannedSeeds.length){sel.innerHTML='<option value="">先扫描生成种子池</option>';return;}
+  sel.innerHTML=scannedSeeds.map((s,i)=>`<option value="${s.seed}">#${s.seed} · 实战分 ${s.composite}（${s.acc10}%/10期）</option>`).join('');
+  if(currentSeed!=null)sel.value=currentSeed;
+}
+
+/* ---------- 最近 30 期逐期表 ---------- */
+function renderHistoryTable(){
+  const body=$('historyBody');
+  $('resHead').textContent=viewMode==='ensemble'?'集成':'原种';
+  const rows=history.slice(0,30);
+  const evMap={};
+  if(compareCache)compareCache.rows.forEach(r=>evMap[String(r.expect)]=r);
+  let hit=0,tot=0;
+  body.innerHTML=rows.map(d=>{
+    const ev=evMap[String(d.expect)];
+    const cell=ev?(viewMode==='ensemble'?ev.newEv:ev.oldEv):null;
+    if(ev){tot++;if(cell.hit)hit++;}
+    const evd=ev?(viewMode==='ensemble'?ev.newEv:ev.oldEv):null;
+    const spec=ev?(viewMode==='ensemble'?ev.specials:ev.oldEv.specials):[];
+    /* 预测双组：集成取 ev.groups，原种取 oldEv.recs；开奖真实形态作小字附注 */
+    const predGroups=ev?(viewMode==='ensemble'?ev.groups:ev.oldEv.recs):null;
+    const realType=d.type||CORE.getType(d.sum);
+    const groupTags=predGroups?predGroups.map(g=>`<span class="tag" style="color:${GROUP_COLORS[g]||'#eaf1ff'}">${g}</span>`).join(''):'--';
+    return `<tr>
+      <td>${d.expect}</td>
+      <td><span class="nums-abc"><i>${d.nums[0]}</i><i>+</i><i>${d.nums[1]}</i><i>+</i><i>${d.nums[2]}</i></span><br><span class="tiny">= ${d.sum}</span></td>
+      <td>${groupTags||'--'}</td>
+      <td><span class="tag" style="color:${GROUP_COLORS[realType]||'#eaf1ff'}">${realType}</span></td>
+      <td>${spec.map(s=>`<span class="tag s">${s}</span>`).join('')||'--'}</td>
+      <td>${evd?`<span class="${evd.cls}">${evd.emoji}</span>`:'--'}</td></tr>`;
+  }).join('');
+  const rate=tot?Math.round(hit/tot*100):0;
+  $('hitRate').textContent=tot?rate+'%（'+hit+'/'+tot+'）':'--';
+  $('accLine').textContent=tot?`当前口径样本外命中 ${hit}/${tot} = ${rate}%`:'等待样本外数据';
+}
+
+/* ---------- 真实战绩：预测锁定 + 开奖结算（只判一次）---------- */
+function saveLocks(){try{localStorage.setItem('suchenLocks',JSON.stringify(lockRecords.slice(0,300)));}catch(e){}}
+function settleLocks(){
+  const qh={};history.forEach(d=>qh[String(d.expect)]=d);
+  let changed=false;
+  lockRecords.forEach(r=>{
+    if(r.done)return;
+    const d=qh[String(r.expect)];if(!d)return;
+    r.done=true;r.actualSum=d.sum;r.actualType=d.type||CORE.getType(d.sum);
+    const sp=r.specials.indexOf(d.sum)>=0;
+    const gp=!sp&&r.groups.indexOf(r.actualType)>=0;
+    r.status=sp?'🀄️🈵 特':(gp?'🀄️组':'🍉');
+    r.cls=sp?'special':(gp?'win':'lose');r.hit=sp||gp;changed=true;
+  });
+  if(changed)saveLocks();
+  renderLocks();
+}
+function lockPredict(){
+  if(!history.length)return;
+  const nextExpect=String(+history[0].expect+1);
+  if(lockRecords.some(r=>r.expect===nextExpect&&!r.done)){toast('本期已锁定，开奖后自动结算');return;}
+  const f=currentForecast();
+  lockRecords.unshift({expect:nextExpect,mode:f.mode,seed:f.seed,groups:f.groups,
+    specials:f.specials,done:false,ts:Date.now()});
+  saveLocks();settleLocks();renderLocks();
+  toast('已锁定 '+nextExpect+'（'+(f.mode==='ensemble'?'集成':'原种')+'）');
+}
+function renderLocks(){
+  $('lockCount').textContent=lockRecords.length;
+  const done=lockRecords.filter(r=>r.done);
+  const hits=done.filter(r=>r.hit).length;
+  const acc=done.length?Math.round(hits/done.length*100):0;
+  /* 当前连中 / 当前连挂 / 最大连中（按期号升序，末尾为最新） */
+  const asc=done.slice().sort((a,b)=>parseInt(a.expect)-parseInt(b.expect));
+  let cur=0,curMiss=0,max=0,run=0;
+  for(let i=asc.length-1;i>=0;i--){if(asc[i].hit){if(curMiss>0)break;cur++;}else{if(cur>0)break;curMiss++;}}
+  asc.forEach(r=>{if(r.hit){run++;max=Math.max(max,run);}else run=0;});
+  $('lockStats').innerHTML=`
+    <div class="ls"><span>累计命中</span><strong>${acc}%</strong><span class="sub">${hits}/${done.length}</span></div>
+    <div class="ls"><span>当前连中</span><strong class="green">${cur}</strong><span class="sub">连挂 ${curMiss}</span></div>
+    <div class="ls"><span>最大连中</span><strong class="cyan">${max}</strong><span class="sub">实战记录</span></div>`;
+  $('lockList').innerHTML=lockRecords.length?lockRecords.map(r=>`
+    <div class="lock-item">
+      <div><div style="font-weight:800;font-size:12px">第 ${r.expect} 期
+        <span class="tag" style="margin-left:4px">${r.mode==='ensemble'?'集成':'原种'}</span></div>
+        <div class="line2"><span class="tag">${r.groups.join(' / ')}</span>
+          ${r.specials.map(s=>`<span class="tag s">${s}</span>`).join('')}</div>
+        ${r.done?`<div class="line2 tiny">开奖 ${r.actualSum}·${r.actualType}</div>`:''}
+      </div>
+      <span class="st ${r.done?(r.hit?'win':'miss'):'wait'}">${r.done?r.status:'等待开奖'}</span>
+    </div>`).join('')
+    :'<div class="muted">锁定本期预测，开奖后自动记入真实战绩</div>';
+}
+
+/* ---------- 验证记录（随口径变化 · 派生自样本外）---------- */
+function computeVerify(){verifyRecords=compareCache?compareCache.rows.slice():[];}
+function renderVerify(){
+  $('verifyCount').textContent=verifyRecords.length;
+  if(!verifyRecords.length){$('verifyList').innerHTML='<div class="muted">开奖后自动生成</div>';return;}
+  $('verifyList').innerHTML=verifyRecords.map(r=>{
+    const ev=viewMode==='ensemble'?r.newEv:r.oldEv;
+    return `<div class="verify-item">
+      <div><div style="font-weight:800;font-size:12px">第 ${r.expect} 期
+        <span class="tiny">开奖 ${r.nums.join('+')} = ${r.sum}·${r.oldEv.realType}</span></div>
+        <div class="line2"><span class="tag">${r.groups.join(' / ')}</span>
+          ${r.specials.map(s=>`<span class="tag s">${s}</span>`).join('')}</div></div>
+      <span class="st ${ev.cls}">${ev.emoji}</span></div>`;
+  }).join('');
+}
+
+/* ---------- 综合刷新 ---------- */
+function refreshAll(){renderPredict();renderCompare();renderRank();renderSeedSelector();renderHistoryTable();renderVerify();}
+
+/* ---------- 事件绑定 ---------- */
+$('refreshBtn').addEventListener('click',()=>{fetchData();toast('已手动刷新');});
+$('scanBtn').addEventListener('click',runScan);
+$('lockPredictBtn').addEventListener('click',lockPredict);
+$('lockBtn').addEventListener('click',()=>{
+  const v=$('seedSelector').value;if(!v){toast('请先扫描并选择种子');return;}
+  currentSeed=parseInt(v);seedChosen=true;renderRank();renderPredict();renderHistoryTable();computeVerify();renderVerify();
+  toast('已锁种子 '+currentSeed);
+});
+$('aiBtn').addEventListener('click',()=>{
+  if(!scannedSeeds.length){toast('请先扫描种子');return;}
+  const best=scannedSeeds.slice().sort((a,b)=>(b.aiScore?b.aiScore.score:0)-(a.aiScore?a.aiScore.score:0))[0];
+  currentSeed=best.seed;seedChosen=true;renderRank();renderSeedSelector();renderPredict();renderHistoryTable();computeVerify();renderVerify();
+  toast('✦ AI 推荐种子 '+best.seed+'（AI分 '+(best.aiScore?best.aiScore.score:'-')+'）');
+});
+$('modeTabs').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-mode]');if(!btn)return;
+  viewMode=btn.dataset.mode;
+  document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b===btn));
+  renderPredict();renderHistoryTable();renderVerify();
+});
+$('clearLocks').addEventListener('click',()=>{lockRecords=[];saveLocks();renderLocks();toast('已清空真实战绩');});
+$('clearVerify').addEventListener('click',()=>{verifyRecords=[];renderVerify();});
+$('dockToggle').addEventListener('click',()=>{
+  const d=$('dock');d.classList.toggle('mini');
+  $('dockToggle').textContent=d.classList.contains('mini')?'▴ 展开':'▾ 收起';
+});
+$('copyCore').addEventListener('click',()=>{
+  const txt=coreFactory.toString();
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('核心逻辑 JS 已复制')).catch(()=>toast('复制失败，请手动选择'));
+});
+
+/* ---------- 启动 ---------- */
+renderLocks();
+fetchData();
+setInterval(fetchData,3000); /* 每 3 秒自动刷新 */
+setInterval(tickCountdown,1000);
+})();
+</script>
+</body>
+</html>
